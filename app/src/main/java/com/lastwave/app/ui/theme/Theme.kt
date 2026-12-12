@@ -13,6 +13,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -20,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
@@ -264,12 +270,24 @@ private fun rememberFittedDensity(): Density {
  */
 @Composable
 private fun ButterflyBackground() {
+    // Slow wing flap + glow breathing, like the reference. One float drives
+    // the whole canvas; nothing else recomposes.
+    val transition = rememberInfiniteTransition(label = "butterfly")
+    val flap by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1700),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "butterflyFlap",
+    )
     Canvas(modifier = Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
         val cx = w / 2f
-        val cy = h * 0.68f
-        val wingW = w * 0.46f
+        val cy = h * 0.72f
+        val wingW = w * 0.40f * (0.80f + 0.20f * flap)
         val wingH = h * 0.20f
         // Orbital rings
         listOf(0.30f, 0.42f, 0.55f).forEachIndexed { i, f ->
@@ -312,8 +330,8 @@ private fun ButterflyBackground() {
             }
             val brush = Brush.radialGradient(
                 colors = listOf(
-                    Color(0xFFBFE3FF).copy(alpha = 0.34f),
-                    Color(0xFF4D8DFF).copy(alpha = 0.20f),
+                    Color(0xFFBFE3FF).copy(alpha = 0.22f),
+                    Color(0xFF4D8DFF).copy(alpha = 0.13f),
                     Color(0xFF1B2A6B).copy(alpha = 0.05f),
                 ),
                 center = Offset(cx, cy),
@@ -327,7 +345,7 @@ private fun ButterflyBackground() {
         // Body + glow core
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFE8F4FF).copy(alpha = 0.55f), Color.Transparent),
+                colors = listOf(Color(0xFFE8F4FF).copy(alpha = 0.38f + 0.22f * flap), Color.Transparent),
                 center = Offset(cx, cy),
                 radius = w * 0.16f,
             ),
