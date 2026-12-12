@@ -9,6 +9,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -25,7 +27,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.lastwave.app.data.repository.ThemeUiState
@@ -46,7 +52,7 @@ private object SilentHapticFeedback : HapticFeedback {
     override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
 }
 
-private const val THEME_TRANSITION_MS = 600
+private const val THEME_TRANSITION_MS = 250
 
 /**
  * ColorOS 17 / latest iOS surface language over the artwork-derived accent:
@@ -219,7 +225,10 @@ fun LastWaveTheme(
                 LocalUseBoldFont provides themeState.useBoldFont,
                 LocalIsDarkTheme provides isDark,
             ) {
-                content()
+                Box(modifier = Modifier.fillMaxSize()) {
+                    if (isDark) ButterflyBackground()
+                    content()
+                }
             }
         }
     }
@@ -241,5 +250,92 @@ private fun rememberFittedDensity(): Density {
     if (shrink == 1f && density.fontScale <= MAX_FONT_SCALE) return density
     return remember(density, shrink) {
         Density(density.density * shrink, density.fontScale.coerceAtMost(MAX_FONT_SCALE))
+    }
+}
+
+/**
+ * Original glowing-butterfly backdrop (inspired by the user's reference,
+ * drawn natively — no copied artwork). Static on purpose: a slow ambient
+ * image behind the UI with zero per-frame cost, so it cannot add jitter.
+ * Sits low in the frame, dimmed, with faint orbital rings.
+ */
+@Composable
+private fun ButterflyBackground() {
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        val cx = w / 2f
+        val cy = h * 0.68f
+        val wingW = w * 0.46f
+        val wingH = h * 0.20f
+        // Orbital rings
+        listOf(0.30f, 0.42f, 0.55f).forEachIndexed { i, f ->
+            drawCircle(
+                color = Color(0xFF3D6BFF).copy(alpha = 0.10f - i * 0.025f),
+                radius = w * f,
+                center = Offset(cx, cy),
+                style = Stroke(width = 1.2f),
+            )
+        }
+        // Wings: mirrored bezier shapes, ice-blue core to deep blue edge
+        for (side in listOf(-1f, 1f)) {
+            val upper = Path().apply {
+                moveTo(cx, cy)
+                cubicTo(
+                    cx + side * wingW * 0.25f, cy - wingH * 1.15f,
+                    cx + side * wingW * 0.95f, cy - wingH * 1.05f,
+                    cx + side * wingW, cy - wingH * 0.25f,
+                )
+                cubicTo(
+                    cx + side * wingW * 0.80f, cy + wingH * 0.30f,
+                    cx + side * wingW * 0.30f, cy + wingH * 0.25f,
+                    cx, cy,
+                )
+                close()
+            }
+            val lower = Path().apply {
+                moveTo(cx, cy + wingH * 0.12f)
+                cubicTo(
+                    cx + side * wingW * 0.55f, cy + wingH * 0.30f,
+                    cx + side * wingW * 0.78f, cy + wingH * 0.95f,
+                    cx + side * wingW * 0.42f, cy + wingH * 1.25f,
+                )
+                cubicTo(
+                    cx + side * wingW * 0.15f, cy + wingH * 1.05f,
+                    cx + side * wingW * 0.05f, cy + wingH * 0.55f,
+                    cx, cy + wingH * 0.12f,
+                )
+                close()
+            }
+            val brush = Brush.radialGradient(
+                colors = listOf(
+                    Color(0xFFBFE3FF).copy(alpha = 0.34f),
+                    Color(0xFF4D8DFF).copy(alpha = 0.20f),
+                    Color(0xFF1B2A6B).copy(alpha = 0.05f),
+                ),
+                center = Offset(cx, cy),
+                radius = wingW * 1.15f,
+            )
+            drawPath(upper, brush)
+            drawPath(lower, brush)
+            drawPath(upper, Color(0xFF9CC8FF).copy(alpha = 0.28f), style = Stroke(width = 1.4f))
+            drawPath(lower, Color(0xFF9CC8FF).copy(alpha = 0.22f), style = Stroke(width = 1.4f))
+        }
+        // Body + glow core
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFFE8F4FF).copy(alpha = 0.55f), Color.Transparent),
+                center = Offset(cx, cy),
+                radius = w * 0.16f,
+            ),
+            radius = w * 0.16f,
+            center = Offset(cx, cy),
+        )
+        drawLine(
+            color = Color(0xFFDCEEFF).copy(alpha = 0.65f),
+            start = Offset(cx, cy - wingH * 0.55f),
+            end = Offset(cx, cy + wingH * 0.95f),
+            strokeWidth = 3f,
+        )
     }
 }
