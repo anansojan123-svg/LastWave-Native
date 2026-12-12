@@ -3,17 +3,15 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Desktop-style launcher icon foreground (white bars) scaled to fit within adaptive icon 66dp circular safe zone. -->
+    <!-- an_crz mark: one flowing wave, drawn inside the adaptive-icon
+         safe zone so circular masks never clip it. -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M32.28,46.56 A4.08,4.08 0 0 1 40.43,46.56 L40.43,62.06 A4.08,4.08 0 0 1 32.28,62.06 Z" />
+        android:pathData="M27,54 C35,36 45,36 54,54 C63,72 73,72 81,54"
+        android:strokeWidth="8"
+        android:strokeColor="#FF2D2D"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M44.04,33.90 A4.11,4.11 0 0 1 52.26,33.90 L52.26,73.66 A4.11,4.11 0 0 1 44.04,73.66 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M55.87,38.69 A4.11,4.11 0 0 1 64.08,38.69 L64.08,69.49 A4.11,4.11 0 0 1 55.87,69.49 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M67.63,46.60 A4.11,4.11 0 0 1 75.84,46.60 L75.84,62.03 A4.11,4.11 0 0 1 67.63,62.03 Z" />
+        android:pathData="M81,36 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0"
+        android:fillColor="#FFFFFF" />
 </vector>
