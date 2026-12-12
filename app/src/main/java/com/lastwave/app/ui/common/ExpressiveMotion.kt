@@ -74,18 +74,18 @@ object ExpressiveMotion {
     // No bounce, or the overshoot uncovers the page underneath at the edge.
     fun <T> pageSpring() = spring<T>(
         dampingRatio = Spring.DampingRatioNoBouncy,
-        stiffness = 420f,
+        stiffness = 240f,
     )
 
     fun forwardEnter(): EnterTransition = slideInHorizontally(pageSpring()) { it }
 
     fun forwardExit(): ExitTransition =
-        slideOutHorizontally(pageSpring()) { -it / 4 } +
-            scaleOut(pageSpring(), targetScale = 0.96f)
+        slideOutHorizontally(pageSpring()) { -it / 3 } +
+            scaleOut(pageSpring(), targetScale = 0.92f)
 
     fun backEnter(): EnterTransition =
-        slideInHorizontally(pageSpring()) { -it / 4 } +
-            scaleIn(pageSpring(), initialScale = 0.96f)
+        slideInHorizontally(pageSpring()) { -it / 3 } +
+            scaleIn(pageSpring(), initialScale = 0.92f)
 
     fun backExit(): ExitTransition = slideOutHorizontally(pageSpring()) { it }
 }
