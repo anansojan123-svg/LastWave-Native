@@ -82,14 +82,17 @@ object ExpressiveMotion {
         stiffness = 240f,
     )
 
-    // Pages grow out of where they were touched (lower-centre origin,
-    // where thumbs and list rows live) instead of arriving as new pages.
-    private val touchOrigin = TransformOrigin(0.5f, 0.72f)
+    // Pages grow out of the exact point last touched. The theme root
+    // records every touch-down into these fractions (initial pass, never
+    // consuming), and transitions read them when navigation starts.
+    var lastTouchX = 0.5f
+    var lastTouchY = 0.72f
+    private val touchOrigin get() = TransformOrigin(lastTouchX, lastTouchY)
 
     fun forwardEnter(): EnterTransition =
         fadeIn(pageSpring()) +
-            scaleIn(pageSpring(), initialScale = 0.86f, transformOrigin = touchOrigin) +
-            slideInVertically(pageSpring()) { it / 14 }
+            scaleIn(pageSpring(), initialScale = 0.68f, transformOrigin = touchOrigin) +
+            slideInVertically(pageSpring()) { it / 8 }
 
     fun forwardExit(): ExitTransition =
         fadeOut(pageSpring()) +
@@ -101,8 +104,8 @@ object ExpressiveMotion {
 
     fun backExit(): ExitTransition =
         fadeOut(pageSpring()) +
-            scaleOut(pageSpring(), targetScale = 0.86f, transformOrigin = touchOrigin) +
-            slideOutVertically(pageSpring()) { it / 14 }
+            scaleOut(pageSpring(), targetScale = 0.68f, transformOrigin = touchOrigin) +
+            slideOutVertically(pageSpring()) { it / 8 }
 }
 
 /**
