@@ -607,6 +607,20 @@ internal fun MiniPlayer(
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
                 modifier = Modifier.fillMaxWidth()
+                .drawBehind {
+                    // Coloured halo: shadow alone does not cast from a
+                    // transparent glass surface, so paint the glow.
+                    val glow = Color(0xFF0A84FF)
+                    for (i in 3 downTo 1) {
+                        val spread = i * 7.dp.toPx()
+                        drawRoundRect(
+                            color = glow.copy(alpha = 0.10f),
+                            topLeft = Offset(-spread, -spread * 0.4f),
+                            size = Size(size.width + spread * 2, size.height + spread * 0.8f),
+                            cornerRadius = CornerRadius(size.height / 2 + spread),
+                        )
+                    }
+                }
                 .shadow(
                     elevation = 18.dp,
                     shape = shape,
@@ -878,7 +892,7 @@ internal fun MiniPlayerProgress(progressState: StateFlow<PlaybackProgressState>)
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .height(4.dp)
+            .height(5.dp)
             .shadow(
                 elevation = 10.dp,
                 shape = CircleShape,
@@ -888,6 +902,17 @@ internal fun MiniPlayerProgress(progressState: StateFlow<PlaybackProgressState>)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
+        // Blurred copy behind the fill = visible glow.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = progressFractionState.floatValue.coerceIn(0f, 1f)
+                    transformOrigin = TransformOrigin(0f, 0.5f)
+                }
+                .blur(7.dp)
+                .background(Color(0xFF0A84FF)),
+        )
         // Scale an already measured layer instead of changing its width and
         // forcing the mini-player through measure/layout on every ticker tick.
         Box(
