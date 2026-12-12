@@ -69,7 +69,7 @@ private fun flowColorScheme(scheme: ColorScheme, isDark: Boolean): ColorScheme =
         onBackground = Color(0xFFFFFFFF),
         surface = Color(0xFF0A0A0C),
         onSurface = Color(0xFFFFFFFF),
-        surfaceVariant = Color(0xFF2C2C2E),
+        surfaceVariant = Color(0xFF3A3A3C),
         onSurfaceVariant = Color(0xFF98989F),
         surfaceTint = Color(0xFF0A0A0C),
         surfaceContainerLowest = Color(0xFF000000),
@@ -77,7 +77,7 @@ private fun flowColorScheme(scheme: ColorScheme, isDark: Boolean): ColorScheme =
         surfaceContainer = Color(0xFF232325),
         surfaceContainerHigh = Color(0xFF2C2C2E),
         surfaceContainerHighest = Color(0xFF3A3A3C),
-        outline = Color(0xFF38383A),
+        outline = Color(0xFF8E8E93),
         outlineVariant = Color(0xFF2C2C2E),
     ) else scheme.copy(
         background = Color(0xFFF2F2F7),
@@ -92,7 +92,7 @@ private fun flowColorScheme(scheme: ColorScheme, isDark: Boolean): ColorScheme =
         surfaceContainer = Color(0xFFFFFFFF),
         surfaceContainerHigh = Color(0xFFE9E9EE),
         surfaceContainerHighest = Color(0xFFDCDCE2),
-        outline = Color(0xFFC6C6C8),
+        outline = Color(0xFFA7A7AC),
         outlineVariant = Color(0xFFE3E3E8),
     )
 
