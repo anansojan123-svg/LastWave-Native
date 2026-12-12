@@ -1454,7 +1454,7 @@
     <string name="sig_preamp">Preamp</string>
     <string name="sig_flags">Flags</string>
     <string name="sig_eq_off">Equ Off • Balance (0%)</string>
-    <string name="sig_eq_mode">Equalizer Mode: graphic (10-band)</string>
+    <string name="sig_eq_mode">Equalizer Mode: graphic (15-band)</string>
     <string name="sig_xfade_active">Crossfade active</string>
     <string name="sig_xfade_off">No fading / Short crossfade</string>
     <string name="sig_buffers_value">2x (50 ms, %1$d audioframes)</string>
