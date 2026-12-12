@@ -6,6 +6,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 
@@ -64,16 +66,28 @@ object ExpressiveMotion {
     // Legacy alias
     fun <T> smoothSpring() = effectsDefault<T>()
 
-    // Pages slide over each other, no fade or scale: an animated alpha on a
-    // full-screen page made HWUI copy it offscreen on every frame of the push.
+    // One continuous flow for every page change, ColorOS-flagship style:
+    // the incoming page slides over while the page beneath parallaxes back
+    // and settles to 96% scale, everything on the same soft spring so
+    // forward and back read as a single motion. No full-screen fade: an
+    // animated alpha made HWUI copy the page offscreen on every frame.
     // No bounce, or the overshoot uncovers the page underneath at the edge.
-    fun forwardEnter(): EnterTransition = slideInHorizontally(effectsDefault()) { it }
+    fun <T> pageSpring() = spring<T>(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = 420f,
+    )
 
-    fun forwardExit(): ExitTransition = slideOutHorizontally(effectsDefault()) { -it / 4 }
+    fun forwardEnter(): EnterTransition = slideInHorizontally(pageSpring()) { it }
 
-    fun backEnter(): EnterTransition = slideInHorizontally(effectsDefault()) { -it / 4 }
+    fun forwardExit(): ExitTransition =
+        slideOutHorizontally(pageSpring()) { -it / 4 } +
+            scaleOut(pageSpring(), targetScale = 0.96f)
 
-    fun backExit(): ExitTransition = slideOutHorizontally(effectsDefault()) { it }
+    fun backEnter(): EnterTransition =
+        slideInHorizontally(pageSpring()) { -it / 4 } +
+            scaleIn(pageSpring(), initialScale = 0.96f)
+
+    fun backExit(): ExitTransition = slideOutHorizontally(pageSpring()) { it }
 }
 
 /**
