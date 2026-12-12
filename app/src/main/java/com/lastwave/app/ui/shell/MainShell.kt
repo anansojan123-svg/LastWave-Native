@@ -521,18 +521,18 @@ fun MainShell(
                 val wasOnDetail = onReturnToHome()
                 if (wasOnDetail) {
                     if (selectedTabIndex != feedIndex) selectedTabIndex = feedIndex
-                    scope.launch { pagerState.scrollToPage(feedIndex) }
+                    scope.launch { pagerState.animateScrollToPage(feedIndex, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.92f, stiffness = 240f)) }
                     return@rememberUpdatedState
                 }
                 if (pagerState.currentPage != feedIndex) {
                     if (selectedTabIndex != feedIndex) selectedTabIndex = feedIndex
-                    scope.launch { pagerState.scrollToPage(feedIndex) }
+                    scope.launch { pagerState.animateScrollToPage(feedIndex, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.92f, stiffness = 240f)) }
                     return@rememberUpdatedState
                 }
                 feedTapEvents.tryEmit(Unit)
             } else {
                 if (index != selectedTabIndex) selectedTabIndex = index
-                scope.launch { pagerState.scrollToPage(index) }
+                scope.launch { pagerState.animateScrollToPage(index, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.92f, stiffness = 240f)) }
             }
             Unit
         }
@@ -555,7 +555,7 @@ fun MainShell(
             selectedTabIndex = index
             liquidNavigationJob = scope.launch {
                 try {
-                    pagerState.scrollToPage(index)
+                    pagerState.animateScrollToPage(index, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.92f, stiffness = 240f))
                 } finally {
                     // A previous canceled request must not reset a newer target.
                     // Also reconcile when a content swipe interrupts this request.
@@ -682,7 +682,7 @@ fun MainShell(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .clickable { com.lastwave.app.ui.common.launchSafely(profileImagePicker, arrayOf("image/*"), context) }
+                                .clickable { profileImagePicker.launch(arrayOf("image/*")) }
                                 .padding(horizontal = 6.dp, vertical = 3.dp),
                             contentAlignment = Alignment.CenterStart,
                         ) {
@@ -900,10 +900,7 @@ fun MainShell(
                 }
 
                 // 4. Cast
-                var castAvailable by remember(musicPlayer) { mutableStateOf(musicPlayer.isCastInitialized) }
-                LaunchedEffect(musicPlayer) {
-                    if (!castAvailable) castAvailable = musicPlayer.initializeCastAsync()
-                }
+                val castAvailable = remember(musicPlayer) { musicPlayer.initializeCast() }
                 var routeButton by remember { mutableStateOf<androidx.mediarouter.app.MediaRouteButton?>(null) }
                 Surface(
                     onClick = {
