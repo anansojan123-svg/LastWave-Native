@@ -107,6 +107,7 @@ class FeedPlaylistDetailViewModel @Inject constructor(
                 val state = _uiState.value as? FeedPlaylistDetailUiState.Success
                 // Keep the larger warm snapshot until the full fetch catches up.
                 if (state != null && state.playlist.tracks.size > tracks.size) return
+                topUpQueue(tracks.distinctPlaylistSongs())
                 _uiState.value = FeedPlaylistDetailUiState.Success(
                     YouTubePlaylistResult(id = playlistId, title = title, author = author,
                         artworkUrl = tracks.firstOrNull()?.artworkUrl, trackCount = tracks.size,
@@ -201,14 +202,7 @@ class FeedPlaylistDetailViewModel @Inject constructor(
                     // The queue may have started from the first cached page
                     // (e.g. 51 of 1,000 liked songs). Append the remainder
                     // so shuffle covers the whole playlist.
-                    if (playingFromPlaylistId == playlistId &&
-                        musicPlayer.state.value.sourceLabel == playingFromTitle &&
-                        musicPlayer.state.value.queue.size < distinctTracks.size
-                    ) {
-                        musicPlayer.appendTracksToQueue(
-                            distinctTracks.shuffled().map { it.toPlayableTrack() },
-                        )
-                    }
+                    topUpQueue(distinctTracks)
                     _uiState.value = FeedPlaylistDetailUiState.Success(
                         result.copy(id = playlistId, title = if (liked || recent) title else result.title.ifBlank { title },
                             author = result.author?.takeIf(String::isNotBlank) ?: author,
@@ -267,6 +261,17 @@ class FeedPlaylistDetailViewModel @Inject constructor(
 
     private var playingFromPlaylistId: String? = null
     private var playingFromTitle: String? = null
+
+
+    // Playback may have started from the first loaded page (e.g. 51 of 479
+    // liked songs). As more tracks land, append the remainder shuffled so
+    // shuffle covers the whole playlist without waiting for the full load.
+    private fun topUpQueue(tracks: List<YouTubeMusicTrack>) {
+        if (playingFromPlaylistId == null) return
+        val queue = musicPlayer.state.value.queue
+        if (queue.isEmpty() || queue.size >= tracks.size) return
+        musicPlayer.appendTracksToQueue(tracks.shuffled().map { it.toPlayableTrack() })
+    }
 
     fun playTracks(tracks: List<YouTubeMusicTrack>, startIndex: Int = 0) {
         val playlist = (_uiState.value as? FeedPlaylistDetailUiState.Success)?.playlist ?: return
