@@ -15,12 +15,17 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build debug APK
+      - name: Build release APK
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug -Dorg.gradle.jvmargs="-Xmx6g" --stacktrace
+          ./gradlew :app:assembleRelease -Dorg.gradle.jvmargs="-Xmx6g" --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: an_crz-debug-APK
-          path: app/build/outputs/apk/debug/*.apk
+          name: an_crz-APK
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
