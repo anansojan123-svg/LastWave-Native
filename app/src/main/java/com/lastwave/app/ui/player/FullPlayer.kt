@@ -492,7 +492,11 @@ internal fun FullPlayer(
             }
         }
     }
-    val canvasMotionVisible = activeCanvas != null && !showSyncedVideo && currentTab == FullPlayerTab.NOW_PLAYING
+    // Let the mini-player expand transition settle before starting canvas
+    // video decode; starting it mid-animation caused visible jitter.
+    var expandSettled by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(400); expandSettled = true }
+    val canvasMotionVisible = expandSettled && activeCanvas != null && !showSyncedVideo && currentTab == FullPlayerTab.NOW_PLAYING
     val liveCanvasGradientBlur = canvasGradientBlurEnabled && showFullBleed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val canvasMotionSource = remember(activeCanvas, track.videoId) { CanvasMotionSource() }
     var canvasAspect by remember(activeCanvas?.url) { mutableFloatStateOf(0f) }
