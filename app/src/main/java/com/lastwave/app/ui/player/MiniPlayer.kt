@@ -209,6 +209,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalContext
@@ -605,7 +606,14 @@ internal fun MiniPlayer(
                 color = Color.Transparent,
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
-                modifier = Modifier.fillMaxWidth().then(
+                modifier = Modifier.fillMaxWidth()
+                .shadow(
+                    elevation = 18.dp,
+                    shape = shape,
+                    ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                )
+                .then(
                     if (backdrop != null) {
                         Modifier.liquidGlass(backdrop, luminance, shape)
                     } else Modifier
