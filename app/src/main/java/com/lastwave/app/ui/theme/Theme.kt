@@ -226,8 +226,11 @@ fun LastWaveTheme(
                 LocalIsDarkTheme provides isDark,
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    if (isDark) ButterflyBackground()
                     content()
+                    // Drawn above the screens (which paint opaque backgrounds)
+                    // at low alpha; Canvas takes no touch input, so taps pass
+                    // through to the UI underneath.
+                    if (isDark) ButterflyBackground()
                 }
             }
         }
