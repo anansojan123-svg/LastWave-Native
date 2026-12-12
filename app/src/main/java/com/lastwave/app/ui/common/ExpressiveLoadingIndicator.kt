@@ -47,6 +47,14 @@ fun ExpressiveLoadingIndicator(message: String? = null, modifier: Modifier = Mod
                 ),
                 label = "logoPulseValue",
             )
+            val spin by rememberInfiniteTransition(label = "logoSpin").animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 3200, easing = androidx.compose.animation.core.LinearEasing),
+                ),
+                label = "logoSpinValue",
+            )
             Icon(
                 painter = painterResource(R.drawable.ic_launcher_logo),
                 contentDescription = null,
@@ -56,7 +64,7 @@ fun ExpressiveLoadingIndicator(message: String? = null, modifier: Modifier = Mod
                     scaleX = scale
                     scaleY = scale
                     alpha = 0.65f + 0.35f * pulse
-                    rotationZ = -6f + 12f * pulse
+                    rotationZ = spin
                 },
             )
             if (!message.isNullOrBlank()) {
