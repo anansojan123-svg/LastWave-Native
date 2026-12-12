@@ -33,6 +33,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -255,7 +256,24 @@ fun LastWaveTheme(
                 LocalUseBoldFont provides themeState.useBoldFont,
                 LocalIsDarkTheme provides isDark,
             ) {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent(
+                                    androidx.compose.ui.input.pointer.PointerEventPass.Initial,
+                                )
+                                val change = event.changes.firstOrNull()
+                                if (change != null && change.pressed && !change.previousPressed) {
+                                    com.lastwave.app.ui.common.ExpressiveMotion.lastTouchX =
+                                        (change.position.x / size.width).coerceIn(0f, 1f)
+                                    com.lastwave.app.ui.common.ExpressiveMotion.lastTouchY =
+                                        (change.position.y / size.height).coerceIn(0f, 1f)
+                                }
+                            }
+                        }
+                    },
+                ) {
                     content()
                     // Drawn above the screens (which paint opaque backgrounds)
                     // at low alpha; Canvas takes no touch input, so taps pass
@@ -287,100 +305,88 @@ private fun rememberFittedDensity(): Density {
 }
 
 /**
- * Original glowing-butterfly backdrop (inspired by the user's reference,
- * drawn natively — no copied artwork). Static on purpose: a slow ambient
- * image behind the UI with zero per-frame cost, so it cannot add jitter.
- * Sits low in the frame, dimmed, with faint orbital rings.
+ * Starry universe backdrop: seeded stars with a slow twinkle, faint
+ * nebula washes and an occasional shooting star. One float drives the
+ * canvas; star positions are fixed by seed so nothing jumps.
  */
 @Composable
 private fun ButterflyBackground() {
-    // Slow wing flap + glow breathing, like the reference. One float drives
-    // the whole canvas; nothing else recomposes.
-    val transition = rememberInfiniteTransition(label = "butterfly")
-    val flap by transition.animateFloat(
+    val transition = rememberInfiniteTransition(label = "universe")
+    val twinkle by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1700),
+            animation = tween(durationMillis = 6000),
             repeatMode = RepeatMode.Reverse,
         ),
-        label = "butterflyFlap",
+        label = "universeTwinkle",
     )
+    val stars = remember {
+        val random = kotlin.random.Random(42)
+        List(220) {
+            Triple(random.nextFloat(), random.nextFloat(), random.nextFloat())
+        }
+    }
     Canvas(modifier = Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        val cx = w / 2f
-        val cy = h * 0.72f
-        val wingW = w * 0.40f * (0.80f + 0.20f * flap)
-        val wingH = h * 0.20f
-        // Orbital rings
-        listOf(0.30f, 0.42f, 0.55f).forEachIndexed { i, f ->
-            drawCircle(
-                color = Color(0xFF3D6BFF).copy(alpha = 0.06f - i * 0.025f),
-                radius = w * f,
-                center = Offset(cx, cy),
-                style = Stroke(width = 1.2f),
-            )
-        }
-        // Wings: mirrored bezier shapes, ice-blue core to deep blue edge
-        for (side in listOf(-1f, 1f)) {
-            val upper = Path().apply {
-                moveTo(cx, cy)
-                cubicTo(
-                    cx + side * wingW * 0.25f, cy - wingH * 1.15f,
-                    cx + side * wingW * 0.95f, cy - wingH * 1.05f,
-                    cx + side * wingW, cy - wingH * 0.25f,
-                )
-                cubicTo(
-                    cx + side * wingW * 0.80f, cy + wingH * 0.30f,
-                    cx + side * wingW * 0.30f, cy + wingH * 0.25f,
-                    cx, cy,
-                )
-                close()
-            }
-            val lower = Path().apply {
-                moveTo(cx, cy + wingH * 0.12f)
-                cubicTo(
-                    cx + side * wingW * 0.55f, cy + wingH * 0.30f,
-                    cx + side * wingW * 0.78f, cy + wingH * 0.95f,
-                    cx + side * wingW * 0.42f, cy + wingH * 1.25f,
-                )
-                cubicTo(
-                    cx + side * wingW * 0.15f, cy + wingH * 1.05f,
-                    cx + side * wingW * 0.05f, cy + wingH * 0.55f,
-                    cx, cy + wingH * 0.12f,
-                )
-                close()
-            }
-            val brush = Brush.radialGradient(
-                colors = listOf(
-                    Color(0xFFBFE3FF).copy(alpha = 0.12f),
-                    Color(0xFF4D8DFF).copy(alpha = 0.07f),
-                    Color(0xFF1B2A6B).copy(alpha = 0.03f),
-                ),
-                center = Offset(cx, cy),
-                radius = wingW * 1.15f,
-            )
-            drawPath(upper, brush)
-            drawPath(lower, brush)
-            drawPath(upper, Color(0xFF9CC8FF).copy(alpha = 0.15f), style = Stroke(width = 1.4f))
-            drawPath(lower, Color(0xFF9CC8FF).copy(alpha = 0.12f), style = Stroke(width = 1.4f))
-        }
-        // Body + glow core
+        // Nebula washes
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFE8F4FF).copy(alpha = 0.21f + 0.12f * flap), Color.Transparent),
-                center = Offset(cx, cy),
-                radius = w * 0.16f,
+                colors = listOf(Color(0xFF2B1B69).copy(alpha = 0.20f), Color.Transparent),
+                center = Offset(w * 0.22f, h * 0.18f), radius = w * 0.75f,
             ),
-            radius = w * 0.16f,
-            center = Offset(cx, cy),
+            radius = w * 0.75f, center = Offset(w * 0.22f, h * 0.18f),
         )
-        drawLine(
-            color = Color(0xFFDCEEFF).copy(alpha = 0.36f),
-            start = Offset(cx, cy - wingH * 0.55f),
-            end = Offset(cx, cy + wingH * 0.95f),
-            strokeWidth = 3f,
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFF0B3D66).copy(alpha = 0.16f), Color.Transparent),
+                center = Offset(w * 0.85f, h * 0.55f), radius = w * 0.70f,
+            ),
+            radius = w * 0.70f, center = Offset(w * 0.85f, h * 0.55f),
         )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFF4A0E2E).copy(alpha = 0.12f), Color.Transparent),
+                center = Offset(w * 0.45f, h * 0.88f), radius = w * 0.65f,
+            ),
+            radius = w * 0.65f, center = Offset(w * 0.45f, h * 0.88f),
+        )
+        // Stars: size/alpha by seed, twinkle phase offset per star
+        for ((fx, fy, seed) in stars) {
+            val phase = (seed * 6.283f + twinkle * 6.283f)
+            val glow = 0.55f + 0.45f * kotlin.math.sin(phase)
+            val radius = 0.8f + seed * 1.9f
+            val tint = when {
+                seed > 0.92f -> Color(0xFFFFE3B3)
+                seed > 0.80f -> Color(0xFFBFE3FF)
+                else -> Color.White
+            }
+            drawCircle(
+                color = tint.copy(alpha = (0.25f + 0.55f * seed) * glow),
+                radius = radius,
+                center = Offset(fx * w, fy * h),
+            )
+            if (seed > 0.94f) {
+                drawCircle(
+                    color = tint.copy(alpha = 0.10f * glow),
+                    radius = radius * 4f,
+                    center = Offset(fx * w, fy * h),
+                )
+            }
+        }
+        // Shooting star crossing during the last fifth of each cycle
+        val shoot = ((twinkle - 0.8f) / 0.2f).coerceIn(0f, 1f)
+        if (shoot > 0f) {
+            val sx = w * (0.15f + 0.55f * shoot)
+            val sy = h * (0.08f + 0.22f * shoot)
+            drawLine(
+                color = Color.White.copy(alpha = 0.55f * (1f - shoot)),
+                start = Offset(sx, sy),
+                end = Offset(sx - w * 0.14f, sy - h * 0.055f),
+                strokeWidth = 2.2f,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round,
+            )
+        }
     }
 }
