@@ -182,8 +182,13 @@ internal fun LaunchBrandHost(
     LaunchedEffect(Unit) {
         if (!visible.value) return@LaunchedEffect
         try {
-            withFrameNanos { }
-            // A restored tab or deep link may never place the Home logo. Launch must still finish.
+            // Wait briefly for the Home header logo to be placed so the
+            // flight has a target; a restored tab may never place it.
+            var waitedFrames = 0
+            while (launch.targetBounds == null && waitedFrames < 20) {
+                withFrameNanos { }
+                waitedFrames++
+            }
             landOnHeader = home && launch.targetBounds != null
             progress.animateTo(1f, tween(MorphDuration + FlightDuration, easing = LinearEasing))
         } finally {
