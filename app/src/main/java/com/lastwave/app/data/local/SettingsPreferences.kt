@@ -174,7 +174,7 @@ enum class HiResStart(val id: String, val title: String, val subtitle: String) {
 
     companion object {
         fun fromId(id: String?, legacyAutoUpgrade: Boolean?): HiResStart =
-            entries.firstOrNull { it.id == id } ?: if (legacyAutoUpgrade == false) NEVER else DIRECT
+            entries.firstOrNull { it.id == id } ?: if (legacyAutoUpgrade == false) NEVER else FAST
     }
 }
 
@@ -227,7 +227,7 @@ data class MiscSettings(
     /** When true, the player attempts to resolve and stream lossless / Hi-Res audio
      *  directly from lossless CDN when a high-confidence match exists. Falls back to YouTube Music. */
     val preferLosslessStreaming: Boolean = true,
-    val hiResStart: HiResStart = HiResStart.DIRECT,
+    val hiResStart: HiResStart = HiResStart.FAST,
     /** When true, the player also queries installed provider modules in
      *  parallel with the addon; a module hit plays instantly on miss. */
     val preferProviderModules: Boolean = true,
