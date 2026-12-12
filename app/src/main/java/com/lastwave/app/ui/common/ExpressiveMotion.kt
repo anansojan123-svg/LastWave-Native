@@ -117,7 +117,7 @@ fun Modifier.expressivePressScale(
 @Composable
 fun Modifier.expressiveBounceClickable(
     enabled: Boolean = true,
-    targetScale: Float = 0.96f,
+    targetScale: Float = 0.93f,
     onClick: () -> Unit,
 ): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
