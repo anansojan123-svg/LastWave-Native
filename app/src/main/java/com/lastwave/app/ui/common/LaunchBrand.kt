@@ -75,7 +75,7 @@ private fun LastWaveLogo(modifier: Modifier = Modifier) {
     Icon(
         painter = painterResource(R.drawable.ic_launcher_logo),
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurface,
+        tint = androidx.compose.ui.graphics.Color.Unspecified,
         modifier = modifier,
     )
 }
@@ -274,9 +274,7 @@ internal fun LaunchBrandHost(
                                     with(glyph) { draw(size) }
                                 }
                                 onDrawBehind {
-                                    glyphLayer.colorFilter = ColorFilter.tint(
-                                        lerp(iconForeground, headerForeground, morphFraction(progress.value)),
-                                    )
+                                    glyphLayer.colorFilter = null
                                     drawLayer(glyphLayer)
                                 }
                             },
