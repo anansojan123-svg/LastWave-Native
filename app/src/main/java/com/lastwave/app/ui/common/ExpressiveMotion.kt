@@ -6,9 +6,14 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.animation.slideOutHorizontally
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -77,17 +82,27 @@ object ExpressiveMotion {
         stiffness = 240f,
     )
 
-    fun forwardEnter(): EnterTransition = slideInHorizontally(pageSpring()) { it }
+    // Pages grow out of where they were touched (lower-centre origin,
+    // where thumbs and list rows live) instead of arriving as new pages.
+    private val touchOrigin = TransformOrigin(0.5f, 0.72f)
+
+    fun forwardEnter(): EnterTransition =
+        fadeIn(pageSpring()) +
+            scaleIn(pageSpring(), initialScale = 0.86f, transformOrigin = touchOrigin) +
+            slideInVertically(pageSpring()) { it / 14 }
 
     fun forwardExit(): ExitTransition =
-        slideOutHorizontally(pageSpring()) { -it / 3 } +
-            scaleOut(pageSpring(), targetScale = 0.92f)
+        fadeOut(pageSpring()) +
+            scaleOut(pageSpring(), targetScale = 0.94f, transformOrigin = touchOrigin)
 
     fun backEnter(): EnterTransition =
-        slideInHorizontally(pageSpring()) { -it / 3 } +
-            scaleIn(pageSpring(), initialScale = 0.92f)
+        fadeIn(pageSpring()) +
+            scaleIn(pageSpring(), initialScale = 0.94f, transformOrigin = touchOrigin)
 
-    fun backExit(): ExitTransition = slideOutHorizontally(pageSpring()) { it }
+    fun backExit(): ExitTransition =
+        fadeOut(pageSpring()) +
+            scaleOut(pageSpring(), targetScale = 0.86f, transformOrigin = touchOrigin) +
+            slideOutVertically(pageSpring()) { it / 14 }
 }
 
 /**
