@@ -112,8 +112,8 @@ internal fun LastWaveBrand() {
     }
 }
 
-private const val MorphDuration = 450
-private const val FlightDuration = 800
+private const val MorphDuration = 300
+private const val FlightDuration = 550
 private val MorphEnd = MorphDuration.toFloat() / (MorphDuration + FlightDuration)
 
 private fun morphFraction(progress: Float) =
@@ -183,7 +183,6 @@ internal fun LaunchBrandHost(
         if (!visible.value) return@LaunchedEffect
         try {
             withFrameNanos { }
-            delay(750)
             // A restored tab or deep link may never place the Home logo. Launch must still finish.
             landOnHeader = home && launch.targetBounds != null
             progress.animateTo(1f, tween(MorphDuration + FlightDuration, easing = LinearEasing))
