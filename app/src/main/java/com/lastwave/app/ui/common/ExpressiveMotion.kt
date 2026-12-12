@@ -91,8 +91,7 @@ object ExpressiveMotion {
 
     fun forwardEnter(): EnterTransition =
         fadeIn(pageSpring()) +
-            scaleIn(pageSpring(), initialScale = 0.68f, transformOrigin = touchOrigin) +
-            slideInVertically(pageSpring()) { it / 8 }
+            scaleIn(pageSpring(), initialScale = 0.45f, transformOrigin = touchOrigin)
 
     fun forwardExit(): ExitTransition =
         fadeOut(pageSpring()) +
@@ -104,8 +103,7 @@ object ExpressiveMotion {
 
     fun backExit(): ExitTransition =
         fadeOut(pageSpring()) +
-            scaleOut(pageSpring(), targetScale = 0.68f, transformOrigin = touchOrigin) +
-            slideOutVertically(pageSpring()) { it / 8 }
+            scaleOut(pageSpring(), targetScale = 0.45f, transformOrigin = touchOrigin)
 }
 
 /**
