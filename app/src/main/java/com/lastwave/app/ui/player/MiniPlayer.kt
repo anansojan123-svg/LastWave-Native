@@ -878,7 +878,13 @@ internal fun MiniPlayerProgress(progressState: StateFlow<PlaybackProgressState>)
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .height(3.dp)
+            .height(4.dp)
+            .shadow(
+                elevation = 10.dp,
+                shape = CircleShape,
+                ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
+                spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
+            )
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
