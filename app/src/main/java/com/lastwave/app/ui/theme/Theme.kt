@@ -48,6 +48,48 @@ private object SilentHapticFeedback : HapticFeedback {
 
 private const val THEME_TRANSITION_MS = 600
 
+/**
+ * ColorOS 17 / latest iOS surface language over the artwork-derived accent:
+ * true-black (or grouped-grey in light) backgrounds, neutral layered greys
+ * for cards and sheets, hairline outlines, and secondary-label grey text.
+ * The accent colours still follow the playing artwork; only the neutral
+ * surfaces are pinned, so the app reads calm and glassy instead of tinted
+ * Material. No real-time blur is added — translucency is faked with these
+ * flat layers to protect scroll smoothness.
+ */
+private fun flowColorScheme(scheme: ColorScheme, isDark: Boolean): ColorScheme =
+    if (isDark) scheme.copy(
+        background = Color(0xFF000000),
+        onBackground = Color(0xFFFFFFFF),
+        surface = Color(0xFF0A0A0C),
+        onSurface = Color(0xFFFFFFFF),
+        surfaceVariant = Color(0xFF2C2C2E),
+        onSurfaceVariant = Color(0xFF98989F),
+        surfaceTint = Color(0xFF0A0A0C),
+        surfaceContainerLowest = Color(0xFF000000),
+        surfaceContainerLow = Color(0xFF1C1C1E),
+        surfaceContainer = Color(0xFF232325),
+        surfaceContainerHigh = Color(0xFF2C2C2E),
+        surfaceContainerHighest = Color(0xFF3A3A3C),
+        outline = Color(0xFF38383A),
+        outlineVariant = Color(0xFF2C2C2E),
+    ) else scheme.copy(
+        background = Color(0xFFF2F2F7),
+        onBackground = Color(0xFF000000),
+        surface = Color(0xFFFFFFFF),
+        onSurface = Color(0xFF000000),
+        surfaceVariant = Color(0xFFE9E9EE),
+        onSurfaceVariant = Color(0xFF6C6C70),
+        surfaceTint = Color(0xFFFFFFFF),
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = Color(0xFFF2F2F7),
+        surfaceContainer = Color(0xFFFFFFFF),
+        surfaceContainerHigh = Color(0xFFE9E9EE),
+        surfaceContainerHighest = Color(0xFFDCDCE2),
+        outline = Color(0xFFC6C6C8),
+        outlineVariant = Color(0xFFE3E3E8),
+    )
+
 @Composable
 private fun animateColorScheme(target: ColorScheme): ColorScheme {
     @Composable
@@ -103,8 +145,11 @@ fun LastWaveTheme(
     // ThemeRepository resolves the scheme (now-playing artwork, else wallpaper
     // Monet on S+), so the UI, widgets and notification agree. Animated so
     // the theme glides between songs instead of jumping.
-    val activeColorScheme = animateColorScheme(
-        if (isDark) themeState.darkColorScheme else themeState.lightColorScheme,
+    val activeColorScheme = flowColorScheme(
+        animateColorScheme(
+            if (isDark) themeState.darkColorScheme else themeState.lightColorScheme,
+        ),
+        isDark,
     )
 
     val view = LocalView.current
