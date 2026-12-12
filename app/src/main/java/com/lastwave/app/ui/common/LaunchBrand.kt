@@ -112,8 +112,8 @@ internal fun LastWaveBrand() {
     }
 }
 
-private const val MorphDuration = 300
-private const val FlightDuration = 650
+private const val MorphDuration = 450
+private const val FlightDuration = 800
 private val MorphEnd = MorphDuration.toFloat() / (MorphDuration + FlightDuration)
 
 private fun morphFraction(progress: Float) =
@@ -268,6 +268,12 @@ internal fun LaunchBrandHost(
                                     } else {
                                         alpha = 1f - fraction
                                     }
+                                    // Rose rings turn as the logo wakes, then settle
+                                    // upright for the flight to the header.
+                                    rotationZ = -45f * morphFraction(progress.value) * (1f - fraction)
+                                    val pulse = 1f + 0.07f * morphFraction(progress.value) * (1f - fraction)
+                                    scaleX *= pulse
+                                    scaleY *= pulse
                                 }
                             }.drawWithCache {
                                 glyphLayer.record(this, layoutDirection, size.toIntSize()) {
