@@ -316,7 +316,7 @@ private fun ButterflyBackground() {
         // Orbital rings
         listOf(0.30f, 0.42f, 0.55f).forEachIndexed { i, f ->
             drawCircle(
-                color = Color(0xFF3D6BFF).copy(alpha = 0.10f - i * 0.025f),
+                color = Color(0xFF3D6BFF).copy(alpha = 0.06f - i * 0.025f),
                 radius = w * f,
                 center = Offset(cx, cy),
                 style = Stroke(width = 1.2f),
@@ -354,22 +354,22 @@ private fun ButterflyBackground() {
             }
             val brush = Brush.radialGradient(
                 colors = listOf(
-                    Color(0xFFBFE3FF).copy(alpha = 0.22f),
-                    Color(0xFF4D8DFF).copy(alpha = 0.13f),
-                    Color(0xFF1B2A6B).copy(alpha = 0.05f),
+                    Color(0xFFBFE3FF).copy(alpha = 0.12f),
+                    Color(0xFF4D8DFF).copy(alpha = 0.07f),
+                    Color(0xFF1B2A6B).copy(alpha = 0.03f),
                 ),
                 center = Offset(cx, cy),
                 radius = wingW * 1.15f,
             )
             drawPath(upper, brush)
             drawPath(lower, brush)
-            drawPath(upper, Color(0xFF9CC8FF).copy(alpha = 0.28f), style = Stroke(width = 1.4f))
-            drawPath(lower, Color(0xFF9CC8FF).copy(alpha = 0.22f), style = Stroke(width = 1.4f))
+            drawPath(upper, Color(0xFF9CC8FF).copy(alpha = 0.15f), style = Stroke(width = 1.4f))
+            drawPath(lower, Color(0xFF9CC8FF).copy(alpha = 0.12f), style = Stroke(width = 1.4f))
         }
         // Body + glow core
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFE8F4FF).copy(alpha = 0.38f + 0.22f * flap), Color.Transparent),
+                colors = listOf(Color(0xFFE8F4FF).copy(alpha = 0.21f + 0.12f * flap), Color.Transparent),
                 center = Offset(cx, cy),
                 radius = w * 0.16f,
             ),
@@ -377,7 +377,7 @@ private fun ButterflyBackground() {
             center = Offset(cx, cy),
         )
         drawLine(
-            color = Color(0xFFDCEEFF).copy(alpha = 0.65f),
+            color = Color(0xFFDCEEFF).copy(alpha = 0.36f),
             start = Offset(cx, cy - wingH * 0.55f),
             end = Offset(cx, cy + wingH * 0.95f),
             strokeWidth = 3f,
