@@ -1,5 +1,11 @@
 package com.lastwave.app.ui.feed
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +49,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -145,7 +154,36 @@ fun FeedPlaylistDetailScreen(
                 // Status rows sit above the list, so they need the inset themselves.
                 if (current.isLoadingMore || current.loadError != null) Spacer(Modifier.height(headerInset))
                 if (current.isLoadingMore) {
-                    Text(stringResource(R.string.fpd_loading_more), modifier = Modifier.padding(horizontal = 16.dp))
+                    // Logo slowly rotating and pulsating while tracks load.
+                    val spinTransition = rememberInfiniteTransition(label = "loadingLogo")
+                    val spin by spinTransition.animateFloat(
+                        initialValue = 0f, targetValue = 360f,
+                        animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing)),
+                        label = "loadingLogoSpin",
+                    )
+                    val pulse by spinTransition.animateFloat(
+                        initialValue = 0f, targetValue = 1f,
+                        animationSpec = infiniteRepeatable(tween(900), repeatMode = RepeatMode.Reverse),
+                        label = "loadingLogoPulse",
+                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_launcher_logo),
+                            contentDescription = null,
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(30.dp).graphicsLayer {
+                                rotationZ = spin
+                                val s = 0.9f + 0.18f * pulse
+                                scaleX = s; scaleY = s
+                                alpha = 0.7f + 0.3f * pulse
+                            },
+                        )
+                        Text(stringResource(R.string.fpd_loading_more))
+                    }
                 }
                 if (current.loadError != null) {
                     FilledTonalButton(onClick = { viewModel.load(playlistId, force = true) }) {
