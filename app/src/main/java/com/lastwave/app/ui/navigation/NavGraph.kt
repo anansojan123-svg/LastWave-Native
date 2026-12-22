@@ -339,15 +339,6 @@ private fun KeptShell(
     }
 }
 
-// Keep the pre-095c7db4 page motion scoped to these screens.
-private val restoredMotionRoutes = setOf(
-    Screen.Settings.route, Screen.DesktopRemote.route, Screen.ListeningStats.route,
-    Screen.Search.route, Screen.Storage.route,
-    Screen.Downloads.route, Screen.ProviderModules.route, Screen.HomeSections.route,
-    Screen.ExcludedSongs.route, Screen.YouTubeImport.route, Screen.YouTubeLogin.route,
-    Screen.SpotifyLogin.route, Screen.SpotifyTokenImport.route, Screen.ExternalPlaylistImport.route,
-)
-
 @Composable
 private fun predictiveBackBg(navController: NavController): Color {
     // Latch the underlying route when this destination enters so popping does not flip
