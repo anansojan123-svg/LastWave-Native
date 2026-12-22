@@ -77,7 +77,19 @@ object EqualizerPresets {
     val HARDSTYLE = referenceCurve("Hardstyle", listOf(6.6f, 12f, 0.6f, -12f, 0.3f, 6.5f, -1.1f, -4.5f, -7.7f, -10f))
     val BASS_PRESETS: List<EqPreset> = listOf(SUB_BASS, BASS_HEAVY, HARDSTYLE)
 
+    /** Anan's own curve, tuned on realme Buds Air 7 over LHDC: punchy
+     *  bass, clear vocals, treble rolled off so it never turns harsh. */
+    val ANAN = EqPreset(
+        "Anan",
+        listOf(
+            1.0f, 2.0f, 2.5f, 1.5f, 0.0f,
+            -1.5f, -1.0f, 0.0f, 0.5f, 1.0f,
+            1.5f, 1.0f, 0.0f, -1.0f, -1.0f,
+        ),
+    )
+
     val ALL: List<EqPreset> = listOf(
+        ANAN,
         FLAT,
         STUDIO_MASTER,
         *BASS_PRESETS.toTypedArray(),
@@ -97,10 +109,10 @@ object EqualizerPresets {
 }
 
 data class EqualizerSettings(
-    val enabled: Boolean = false,
-    val presetName: String = EqualizerPresets.FLAT.name,
+    val enabled: Boolean = true,
+    val presetName: String = EqualizerPresets.ANAN.name,
     /** Per-band gain in dB, index-aligned with [EQ_BAND_FREQS_HZ]. */
-    val gainsDb: List<Float> = EqualizerPresets.FLAT.gainsDb,
+    val gainsDb: List<Float> = EqualizerPresets.ANAN.gainsDb,
     /** The listener's own named presets (at most [MAX_USER_EQ_PRESETS]), shared by every output. */
     val userPresets: List<EqPreset> = emptyList(),
 ) {
@@ -161,13 +173,13 @@ class EqualizerPreferences @Inject constructor(
                         userPresets.any { it.name == name }
                     if (known) name else null
                 }
-                ?: EqualizerPresets.FLAT.name
+                ?: EqualizerPresets.ANAN.name
             val gains = storedGains
                 ?: EqualizerPresets.byName(resolvedName)?.gainsDb
                 ?: userPresets.firstOrNull { it.name == resolvedName }?.gainsDb
                 ?: EqualizerPresets.FLAT.gainsDb
             EqualizerSettings(
-                enabled = p.readSafely(Keys.ENABLED) ?: false,
+                enabled = p.readSafely(Keys.ENABLED) ?: true,
                 presetName = resolvedName,
                 gainsDb = gains,
                 userPresets = userPresets,

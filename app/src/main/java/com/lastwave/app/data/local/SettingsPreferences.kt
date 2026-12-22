@@ -135,9 +135,9 @@ enum class NowPlayingBackgroundStyle(val id: String, val title: String, val subt
         fun fromId(id: String?, legacyRotatingEnabled: Boolean?): NowPlayingBackgroundStyle {
             if (id != null) {
                 return entries.firstOrNull { it.id == id }
-                    ?: if (legacyRotatingEnabled == false) STATIC_BLUR else FLUID
+                    ?: STATIC_BLUR
             }
-            return if (legacyRotatingEnabled == false) STATIC_BLUR else FLUID
+            return STATIC_BLUR
         }
     }
 }
@@ -174,7 +174,7 @@ enum class HiResStart(val id: String, val title: String, val subtitle: String) {
 
     companion object {
         fun fromId(id: String?, legacyAutoUpgrade: Boolean?): HiResStart =
-            entries.firstOrNull { it.id == id } ?: if (legacyAutoUpgrade == false) NEVER else DIRECT
+            entries.firstOrNull { it.id == id } ?: if (legacyAutoUpgrade == false) NEVER else FAST
     }
 }
 
@@ -229,7 +229,7 @@ data class MiscSettings(
     /** When true, the player attempts to resolve and stream lossless / Hi-Res audio
      *  directly from lossless CDN when a high-confidence match exists. Falls back to YouTube Music. */
     val preferLosslessStreaming: Boolean = true,
-    val hiResStart: HiResStart = HiResStart.DIRECT,
+    val hiResStart: HiResStart = HiResStart.FAST,
     /** When true, the player also queries installed provider modules in
      *  parallel with the addon; a module hit plays instantly on miss. */
     val preferProviderModules: Boolean = true,
@@ -240,7 +240,7 @@ data class MiscSettings(
     /** Preferred quality preset for downloads (27: 24/192, 7: 24/96, 6: 16/44.1, 5: 320k, -1: YouTube Music). */
     val downloadQuality: Int = 27,
     /** Optional studio-clarity curve. On by default; Bit-Perfect disables it. */
-    val isStudioMasterClarityEnabled: Boolean = true,
+    val isStudioMasterClarityEnabled: Boolean = false,
     /** Clarity output preset index (0 Reference, 1 Speaker, 2 Headphone, 3 DAC). */
     val clarityPreset: Int = 0,
     /** When true, the clarity chain bypasses on multichannel/spatial sources. */
@@ -297,7 +297,7 @@ data class MiscSettings(
     val wavySeekbarEnabled: Boolean = (seekbarStyle == SeekbarStyle.WAVY),
     val rotatingBackgroundEnabled: Boolean = true,
     /** Background visual style behind Now Playing. */
-    val nowPlayingBackgroundStyle: NowPlayingBackgroundStyle = NowPlayingBackgroundStyle.FLUID,
+    val nowPlayingBackgroundStyle: NowPlayingBackgroundStyle = NowPlayingBackgroundStyle.STATIC_BLUR,
     /** Enable glass in Now Playing over videos or Canvas independently of the app theme. */
     val nowPlayingMediaGlassEnabled: Boolean = false,
     /** Monet color source when Now Playing background uses Monet Dynamic Color. */
@@ -386,7 +386,7 @@ data class MiscSettings(
      *  the background after the task is removed. */
     val stopPlaybackOnTaskRemoved: Boolean = false,
     val pauseOnZeroVolume: Boolean = false,
-    val persistentShuffle: Boolean = false,
+    val persistentShuffle: Boolean = true,
     val suppressYouTubeLoginPrompt: Boolean = false,
     val hasDismissedJoinSupportPrompt: Boolean = false,
     /** Display name used in LastWave Jam sessions. */
@@ -404,7 +404,7 @@ data class MiscSettings(
     /** When true, uses the classic card-based 3-dots song menu instead of the redesigned layout. */
     val useLegacyTrackMenu: Boolean = false,
     /** When true, enables blur effect behind and around song options menus. */
-    val useMenuBlur: Boolean = true,
+    val useMenuBlur: Boolean = false,
 ) {
     val enabledHttpAddons: List<HttpAddonConfig>
         get() = httpAddons.filter { it.enabled && it.url.isNotBlank() }
@@ -707,7 +707,7 @@ class SettingsPreferences @Inject constructor(
                 musicVideoFullBleed = p.readSafely(Keys.MUSIC_VIDEO_FULL_BLEED) ?: false,
                 nowPlayingDesign = NowPlayingDesign.fromId(p.readSafely(Keys.NOW_PLAYING_DESIGN)),
                 showAutoEqInVolumePanel = p.readSafely(Keys.SHOW_AUTO_EQ_IN_VOLUME_PANEL) ?: true,
-                isStudioMasterClarityEnabled = p.readSafely(Keys.MUSIC_ENHANCER) ?: true,
+                isStudioMasterClarityEnabled = p.readSafely(Keys.MUSIC_ENHANCER) ?: false,
                 // Clarity is a single on/off again: always the Reference curve, never bypassed on spatial.
                 clarityPreset = 0,
                 clarityAtmosBypass = false,
@@ -778,7 +778,7 @@ class SettingsPreferences @Inject constructor(
                 podcastsEnabled = p.readSafely(Keys.PODCASTS_ENABLED) ?: true,
                 stopPlaybackOnTaskRemoved = p.readSafely(Keys.STOP_PLAYBACK_ON_TASK_REMOVED) ?: false,
                 pauseOnZeroVolume = p.readSafely(Keys.PAUSE_ON_ZERO_VOLUME) ?: false,
-                persistentShuffle = p.readSafely(Keys.PERSISTENT_SHUFFLE) ?: false,
+                persistentShuffle = p.readSafely(Keys.PERSISTENT_SHUFFLE) ?: true,
                 suppressYouTubeLoginPrompt = p.readSafely(Keys.SUPPRESS_YOUTUBE_LOGIN_PROMPT) ?: false,
                 hasDismissedJoinSupportPrompt = p.readSafely(Keys.HAS_DISMISSED_JOIN_SUPPORT_PROMPT) ?: false,
                 jamDisplayName = p.readSafely(Keys.JAM_DISPLAY_NAME)?.trim().orEmpty(),
@@ -795,7 +795,7 @@ class SettingsPreferences @Inject constructor(
                 musicHapticsEngineMode = MusicHapticsEngineMode.fromName(p.readSafely(Keys.MUSIC_HAPTICS_ENGINE_MODE)),
                 musicHapticsPauseOnBatterySaver = p.readSafely(Keys.MUSIC_HAPTICS_BATTERY_SAVER) ?: true,
                 useLegacyTrackMenu = p.readSafely(Keys.USE_LEGACY_TRACK_MENU) ?: false,
-                useMenuBlur = p.readSafely(Keys.USE_MENU_BLUR) ?: true,
+                useMenuBlur = p.readSafely(Keys.USE_MENU_BLUR) ?: false,
             )
         }
         // Cold, every one of ~60 collectors (mostly on Main) re-ran this mapping and
