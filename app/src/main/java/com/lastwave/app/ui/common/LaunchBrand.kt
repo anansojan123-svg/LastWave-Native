@@ -75,7 +75,7 @@ private fun LastWaveLogo(modifier: Modifier = Modifier) {
     Icon(
         painter = painterResource(R.drawable.ic_launcher_logo),
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurface,
+        tint = androidx.compose.ui.graphics.Color.Unspecified,
         modifier = modifier,
     )
 }
@@ -113,7 +113,7 @@ internal fun LastWaveBrand() {
 }
 
 private const val MorphDuration = 300
-private const val FlightDuration = 650
+private const val FlightDuration = 550
 private val MorphEnd = MorphDuration.toFloat() / (MorphDuration + FlightDuration)
 
 private fun morphFraction(progress: Float) =
@@ -182,9 +182,13 @@ internal fun LaunchBrandHost(
     LaunchedEffect(Unit) {
         if (!visible.value) return@LaunchedEffect
         try {
-            withFrameNanos { }
-            delay(750)
-            // A restored tab or deep link may never place the Home logo. Launch must still finish.
+            // Wait briefly for the Home header logo to be placed so the
+            // flight has a target; a restored tab may never place it.
+            var waitedFrames = 0
+            while (launch.targetBounds == null && waitedFrames < 20) {
+                withFrameNanos { }
+                waitedFrames++
+            }
             landOnHeader = home && launch.targetBounds != null
             progress.animateTo(1f, tween(MorphDuration + FlightDuration, easing = LinearEasing))
         } finally {
@@ -268,15 +272,19 @@ internal fun LaunchBrandHost(
                                     } else {
                                         alpha = 1f - fraction
                                     }
+                                    // Rose rings turn as the logo wakes, then settle
+                                    // upright for the flight to the header.
+                                    rotationZ = -45f * morphFraction(progress.value) * (1f - fraction)
+                                    val pulse = 1f + 0.07f * morphFraction(progress.value) * (1f - fraction)
+                                    scaleX *= pulse
+                                    scaleY *= pulse
                                 }
                             }.drawWithCache {
                                 glyphLayer.record(this, layoutDirection, size.toIntSize()) {
                                     with(glyph) { draw(size) }
                                 }
                                 onDrawBehind {
-                                    glyphLayer.colorFilter = ColorFilter.tint(
-                                        lerp(iconForeground, headerForeground, morphFraction(progress.value)),
-                                    )
+                                    glyphLayer.colorFilter = null
                                     drawLayer(glyphLayer)
                                 }
                             },
